@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f14" />
+  <meta name="description" content="Naugatuck Drive — open-world driving in a 1:1 replica of Naugatuck, Connecticut built from real OpenStreetMap data." />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Naugatuck Drive</title>
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- Loading screen -->
+  <div id="loading" class="overlay show">
+    <div class="panel center">
+      <h1 class="title">NAUGATUCK<span> DRIVE</span></h1>
+      <p class="sub">Naugatuck, Connecticut &mdash; every real street, from OpenStreetMap</p>
+      <div class="loadbar"><div id="loadfill"></div></div>
+      <p id="loadmsg" class="dim">Loading map data&hellip;</p>
+    </div>
+  </div>
+
+  <!-- Main menu -->
+  <div id="menu" class="overlay">
+    <div class="panel center wide">
+      <h1 class="title">NAUGATUCK<span> DRIVE</span></h1>
+      <p class="sub" id="menu-sub">Borough of Naugatuck, CT &mdash; 1:1 real streets</p>
+      <div class="menu-buttons">
+        <button id="btn-drive" class="big primary">Drive</button>
+        <button id="btn-modes" class="big">Game Modes</button>
+        <button id="btn-garage" class="big">Garage</button>
+        <button id="btn-settings" class="big">Settings</button>
+      </div>
+      <p class="dim tiny">Map data &copy; OpenStreetMap contributors (via Overture Maps) &middot; Elevation: Mapzen Terrarium</p>
+    </div>
+  </div>
+
+  <!-- Garage: car pick + customization -->
+  <div id="garage" class="overlay">
+    <div class="panel wide">
+      <h2>Garage</h2>
+      <div class="car-row">
+        <button id="car-prev" class="round">&#9664;</button>
+        <div class="car-info">
+          <h3 id="car-name">Sprig</h3>
+          <p id="car-class" class="dim">Hatchback</p>
+          <div class="stat"><span>Speed</span><div class="bar"><div id="stat-speed"></div></div></div>
+          <div class="stat"><span>Accel</span><div class="bar"><div id="stat-accel"></div></div></div>
+          <div class="stat"><span>Grip</span><div class="bar"><div id="stat-grip"></div></div></div>
+        </div>
+        <button id="car-next" class="round">&#9654;</button>
+      </div>
+      <div class="row"><span class="lbl">Paint</span><div id="paint-swatches" class="swatches"></div></div>
+      <div class="row"><span class="lbl">Top speed</span><input id="tune-speed" type="range" min="0" max="100" value="50"></div>
+      <div class="row"><span class="lbl">Acceleration</span><input id="tune-accel" type="range" min="0" max="100" value="50"></div>
+      <div class="row"><span class="lbl">Handling</span><input id="tune-handling" type="range" min="0" max="100" value="50"></div>
+      <div class="menu-buttons">
+        <button id="garage-drive" class="big primary">Drive this car</button>
+        <button class="big back" data-back>Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modes -->
+  <div id="modes" class="overlay">
+    <div class="panel wide">
+      <h2>Game Modes</h2>
+      <div class="mode-section"><h3>Free Drive &mdash; spawn point</h3><div id="spawn-list" class="grid"></div></div>
+      <div class="mode-section"><h3>Time Trials <span class="dim tiny">(best times saved)</span></h3><div id="trial-list" class="grid"></div></div>
+      <div class="mode-section"><h3>Challenges</h3><div id="challenge-list" class="grid"></div></div>
+      <div class="menu-buttons"><button class="big back" data-back>Back</button></div>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div id="settings" class="overlay">
+    <div class="panel wide">
+      <h2>Settings</h2>
+      <div class="row"><span class="lbl">Traffic</span>
+        <div class="seg" id="set-traffic">
+          <button data-v="0">None</button><button data-v="1" class="on">Light</button>
+          <button data-v="2">Medium</button><button data-v="3">Heavy</button>
+        </div></div>
+      <div class="row"><span class="lbl">Time of day</span>
+        <div class="seg" id="set-time">
+          <button data-v="morning">Morning</button><button data-v="noon" class="on">Noon</button>
+          <button data-v="sunset">Sunset</button><button data-v="night">Night</button><button data-v="real">Real</button>
+        </div></div>
+      <div class="row"><span class="lbl">Weather</span>
+        <div class="seg" id="set-weather">
+          <button data-v="clear" class="on">Clear</button><button data-v="rain">Rain</button><button data-v="snow">Snow</button>
+        </div></div>
+      <div class="row"><span class="lbl">Pedestrians</span>
+        <div class="seg" id="set-peds"><button data-v="0">Off</button><button data-v="1" class="on">On</button></div></div>
+      <div class="row"><span class="lbl">Sound</span>
+        <div class="seg" id="set-sound"><button data-v="0">Off</button><button data-v="1" class="on">On</button></div></div>
+      <div class="row"><span class="lbl">Draw distance</span>
+        <div class="seg" id="set-draw"><button data-v="0">Near</button><button data-v="1" class="on">Auto</button><button data-v="2">Far</button></div></div>
+      <div class="row"><span class="lbl">Touch steering</span>
+        <div class="seg" id="set-steer"><button data-v="buttons" class="on">Buttons</button><button data-v="tilt">Tilt</button></div></div>
+      <div class="row"><span class="lbl">Presets</span>
+        <div class="seg">
+          <button id="preset-save">Save preset</button><button id="preset-load">Load preset</button>
+        </div></div>
+      <div class="menu-buttons"><button class="big back" data-back>Back</button></div>
+    </div>
+  </div>
+
+  <!-- Pause -->
+  <div id="pause" class="overlay">
+    <div class="panel center">
+      <h2>Paused</h2>
+      <div class="menu-buttons">
+        <button id="btn-resume" class="big primary">Resume</button>
+        <button id="btn-photo" class="big">Photo Mode</button>
+        <button id="pause-modes" class="big">Game Modes</button>
+        <button id="pause-garage" class="big">Garage</button>
+        <button id="pause-settings" class="big">Settings</button>
+        <button id="btn-quit" class="big back">Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div id="speedo"><span id="speed">0</span><small>mph</small></div>
+    <div id="street">Naugatuck</div>
+    <div id="objective"></div>
+    <div id="timer"></div>
+    <canvas id="minimap" width="280" height="280"></canvas>
+    <button id="btn-pause" class="hudbtn" title="Pause">&#10074;&#10074;</button>
+    <button id="btn-cam" class="hudbtn" title="Camera (C)">&#128247;</button>
+    <button id="btn-reset" class="hudbtn" title="Reset car (R)">&#8634;</button>
+    <button id="btn-bigmap" class="hudbtn" title="Map (M)">&#128506;</button>
+  </div>
+
+  <!-- Big map -->
+  <div id="bigmap" class="overlay"><canvas id="bigmap-canvas"></canvas>
+    <div class="mapbar"><span>Naugatuck, CT</span><button class="big back" data-back>Close</button></div>
+  </div>
+
+  <!-- Photo mode -->
+  <div id="photobar">
+    <button id="photo-snap" class="big primary">&#128247; Save photo</button>
+    <button id="photo-exit" class="big back">Exit</button>
+    <p class="dim tiny">Drag to orbit &middot; pinch / wheel to zoom</p>
+  </div>
+
+  <!-- Touch controls -->
+  <div id="touch">
+    <div id="t-left">
+      <button id="t-steer-l" class="tbtn">&#9664;</button>
+      <button id="t-steer-r" class="tbtn">&#9654;</button>
+    </div>
+    <div id="t-right">
+      <button id="t-brake" class="tbtn brake">&#9660;</button>
+      <button id="t-hand" class="tbtn hand">HB</button>
+      <button id="t-gas" class="tbtn gas">&#9650;</button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

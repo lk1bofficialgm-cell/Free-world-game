@@ -1,0 +1,18 @@
+{
+  "name": "naugatuck-drive",
+  "version": "1.0.0",
+  "description": "Open-world driving game set in a 1:1 replica of Naugatuck, Connecticut, built from real OpenStreetMap data.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "fetch-map": "python3 tools/fetch_map.py"
+  },
+  "dependencies": {
+    "three": "^0.166.0"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}
